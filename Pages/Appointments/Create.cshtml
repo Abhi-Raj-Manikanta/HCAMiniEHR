@@ -1,0 +1,107 @@
+@page
+@model HCAMiniEHR.Pages.Appointments.CreateModel
+@{
+    ViewData["Title"] = "Schedule Appointment";
+}
+
+<div class="fade-in">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="premium-card">
+                <div class="mb-4 pb-3 border-bottom d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-calendar-plus fs-4"></i>
+                    </div>
+                    <div>
+                        <h1 class="h4 mb-0">Schedule New Appointment</h1>
+                        <p class="text-secondary small mb-0">Book a clinical consultation for a registered patient.</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert bg-danger bg-opacity-10 text-danger border-0 small mb-4"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="PatientId" class="form-label fw-600 small">Select Patient</label>
+                        <select asp-for="PatientId" asp-items="Model.Patients" class="form-select">
+                            <option value="">-- Search and select patient --</option>
+                        </select>
+                        <span asp-validation-for="PatientId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="AppointmentDate" class="form-label fw-600 small">Appointment Date</label>
+                            <input asp-for="AppointmentDate" class="form-control" type="date" id="AppointmentDate" />
+                            <span asp-validation-for="AppointmentDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="AppointmentTime" class="form-label fw-600 small">Appointment Time</label>
+                            <input asp-for="AppointmentTime" class="form-control" type="time" id="AppointmentTime" />
+                            <span asp-validation-for="AppointmentTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DoctorId" class="form-label fw-600 small">Attending Consultant</label>
+                        <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-select">
+                            <option value="">-- Choose healthcare professional --</option>
+                        </select>
+                        <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Reason" class="form-label fw-600 small">Chief Complaint / Reason</label>
+                        <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Briefly describe the clinical reason for this visit"></textarea>
+                        <span asp-validation-for="Reason" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                        <a asp-page="Index" class="btn btn-light px-4">
+                            <i class="bi bi-arrow-left me-2"></i> Back to Schedule
+                        </a>
+                        <button type="submit" class="btn btn-primary px-5">
+                            <i class="bi bi-check2-circle me-2"></i> Book Appointment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var dateInput = document.getElementById('AppointmentDate');
+            var timeInput = document.getElementById('AppointmentTime');
+
+            var today = new Date();
+            var month = ('0' + (today.getMonth() + 1)).slice(-2);
+            var day = ('0' + today.getDate()).slice(-2);
+            var todayString = today.getFullYear() + '-' + month + '-' + day;
+            
+            dateInput.setAttribute('min', todayString);
+
+            function updateMinTime() {
+                var selectedDate = new Date(dateInput.value);
+                var now = new Date();
+
+                if (selectedDate.toDateString() === now.toDateString()) {
+                    var hours = ('0' + now.getHours()).slice(-2);
+                    var minutes = ('0' + now.getMinutes()).slice(-2);
+                    var currentTime = hours + ':' + minutes;
+                    timeInput.setAttribute('min', currentTime);
+                } else {
+                    timeInput.removeAttribute('min');
+                }
+            }
+
+            dateInput.addEventListener('change', updateMinTime);
+            
+            // Initial check
+            updateMinTime();
+        });
+    </script>
+}

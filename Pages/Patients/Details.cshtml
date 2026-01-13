@@ -1,0 +1,142 @@
+@page
+@model HCAMiniEHR.Pages.Patients.DetailsModel
+@{
+    ViewData["Title"] = "Patient Profile Details";
+}
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="h3 mb-1">Patient Profile Details</h1>
+            <p class="text-secondary small mb-0">Comprehensive clinical record and visit history for the patient.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-page="Edit" asp-route-id="@Model.Patient.PatientId" class="btn btn-primary px-4">
+                <i class="bi bi-pencil-square me-2"></i> Edit Record
+            </a>
+            <a asp-page="Index" class="btn btn-light px-4 border">
+                <i class="bi bi-arrow-left me-2"></i> Back to Registry
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="premium-card text-center py-5">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold mx-auto mb-4" style="width: 110px; height: 110px; font-size: 2.8rem; border: 5px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                    @Model.Patient.FullName.Substring(0, 1).ToUpper()
+                </div>
+                <h2 class="h4 mb-1">@Model.Patient.FullName</h2>
+                <p class="text-secondary small mb-4">Patient ID: #@Model.Patient.PatientId</p>
+                
+                <div class="px-4 text-start">
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small fw-600">Gender</span>
+                        <span class="fw-600 small">@Model.Patient.Gender</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small fw-600">Date of Birth</span>
+                        <span class="fw-600 small">@Model.Patient.DateOfBirth.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted small fw-600">Member Since</span>
+                        <span class="fw-600 small">@Model.Patient.CreatedDate.ToString("MMM yyyy")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-card mt-4">
+                <h6 class="mb-4 text-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-geo-alt-fill"></i> Contact Details
+                </h6>
+                <div class="mb-3">
+                    <label class="text-muted small fw-600 mb-1 d-block">Phone Number</label>
+                    <div class="fw-500">@Model.Patient.Phone</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small fw-600 mb-1 d-block">Email Address</label>
+                    <div class="fw-500 text-truncate">@Model.Patient.Email</div>
+                </div>
+                <div>
+                    <label class="text-muted small fw-600 mb-1 d-block">Mailing Address</label>
+                    <div class="fw-500 small">@Model.Patient.Address</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="premium-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-check text-primary"></i> Clinical Visit History
+                    </h5>
+                    <a asp-page="/Appointments/Create" asp-route-patientId="@Model.Patient.PatientId" class="btn btn-emerald btn-sm px-3">
+                        <i class="bi bi-calendar-plus me-1"></i> New Appointment
+                    </a>
+                </div>
+
+                @if (!Model.Patient.Appointments.Any())
+                {
+                    <div class="bg-light bg-opacity-50 rounded-4 text-center py-5">
+                        <i class="bi bi-calendar-x text-muted opacity-25" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3 mb-0">No appointment records found for this patient.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light bg-opacity-50">
+                                <tr>
+                                    <th>Consultant</th>
+                                    <th>Status</th>
+                                    <th>Date & Time</th>
+                                    <th>Lab Results</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var appointment in Model.Patient.Appointments.OrderByDescending(a => a.AppointmentDate))
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-600">Dr. @appointment.DoctorName</div>
+                                            <div class="text-muted small">@appointment.Reason</div>
+                                        </td>
+                                        <td>
+                                            @if (appointment.Status == "Scheduled")
+                                            {
+                                                <span class="badge rounded-pill bg-info bg-opacity-10 text-info px-3">@appointment.Status</span>
+                                            }
+                                            else if (appointment.Status == "Completed")
+                                            {
+                                                <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3">@appointment.Status</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger px-3">@appointment.Status</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="small fw-500">@appointment.AppointmentDate.ToString("MMM dd, yyyy")</div>
+                                            <div class="text-muted small">@appointment.AppointmentTime.ToString(@"hh\:mm")</div>
+                                        </td>
+                                        <td>
+                                            @if (appointment.LabOrders.Any())
+                                            {
+                                                <span class="badge bg-primary bg-opacity-10 text-primary px-3">@appointment.LabOrders.Count Order(s)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small italic">None</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

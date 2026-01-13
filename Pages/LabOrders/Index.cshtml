@@ -1,0 +1,118 @@
+@page
+@model HCAMiniEHR.Pages.LabOrders.IndexModel
+@{
+    ViewData["Title"] = "Laboratory Investigations";
+}
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Laboratory Investigations</h1>
+            <p class="text-secondary small">Track and manage laboratory test orders and diagnostic results.</p>
+        </div>
+        <a asp-page="Create" class="btn btn-primary">
+            <i class="bi bi-clipboard2-plus"></i> Create Lab Order
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (!Model.LabOrders.Any())
+    {
+        <div class="premium-card p-5 text-center">
+            <div class="mb-4">
+                <i class="bi bi-droplet text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+            <h4 class="text-secondary">No Lab Orders Found</h4>
+            <p class="text-muted mb-4">There are no pending or completed laboratory investigations registered.</p>
+            <a asp-page="Create" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Order First Test
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="premium-card">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order Ref</th>
+                            <th>Diagnostic Test</th>
+                            <th>Patient Name</th>
+                            <th>Collection Date</th>
+                            <th>Processing Status</th>
+                            <th>Clinical Results</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.LabOrders)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-header">#L-@order.LabOrderId</div>
+                                    <div class="text-muted small">ID: @order.LabOrderId</div>
+                                </td>
+                                <td>
+                                    <div class="fw-600">@order.TestName</div>
+                                    <div class="text-muted small">Standard Panel</div>
+                                </td>
+                                <td>
+                                    <div class="small fw-500">@order.PatientName</div>
+                                    <div class="text-muted small">Visit: @order.AppointmentDate.ToString("MMM dd")</div>
+                                </td>
+                                <td>
+                                    <div class="small fw-500 text-secondary">
+                                        <i class="bi bi-calendar-event me-1"></i> @order.OrderDate.ToString("MMM dd, yyyy")
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (order.Status == "Pending")
+                                    {
+                                        <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning px-3" style="color: #92400e !important;">@order.Status</span>
+                                    }
+                                    else if (order.Status == "Completed")
+                                    {
+                                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3">@order.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-info bg-opacity-10 text-info px-3">@order.Status</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(order.Results))
+                                    {
+                                        <div class="small text-truncate" style="max-width: 200px;" title="@order.Results">
+                                            @order.Results
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small italic">Awaiting analysis...</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-page="UpdateStatus" asp-route-id="@order.LabOrderId" class="btn btn-light btn-sm p-2" title="Record Results / Update Status">
+                                            <i class="bi bi-pencil-square text-primary"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top bg-light bg-opacity-50 text-center">
+                <span class="small text-muted">Total Lab Investigations: <strong>@Model.LabOrders.Count()</strong></span>
+            </div>
+        </div>
+    }
+</div>

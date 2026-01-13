@@ -1,0 +1,34 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace HCAMiniEHR.Models;
+
+[Table("LabOrder", Schema = "Healthcare")]
+public class LabOrder
+{
+    [Key]
+    public int LabOrderId { get; set; }
+
+    [Required]
+    [Range(1, int.MaxValue, ErrorMessage = "Please select an appointment.")]
+    public int AppointmentId { get; set; }
+
+    [Required(ErrorMessage = "Test name is required.")]
+    [MaxLength(200)]
+    [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Test name must only contain letters and spaces.")]
+    public string TestName { get; set; } = string.Empty;
+
+    public DateTime OrderDate { get; set; } = DateTime.Now;
+
+    [MaxLength(20)]
+    public string Status { get; set; } = "Pending";
+
+    [MaxLength(1000)]
+    public string? Results { get; set; }
+
+    public DateTime? CompletedDate { get; set; }
+
+    // Navigation property
+    [ForeignKey("AppointmentId")]
+    public Appointment Appointment { get; set; } = null!;
+}

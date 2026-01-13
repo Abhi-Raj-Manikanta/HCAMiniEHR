@@ -1,0 +1,106 @@
+@page
+@model HCAMiniEHR.Pages.Patients.IndexModel
+@{
+    ViewData["Title"] = "Patients Registry";
+}
+
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Patients Registry</h1>
+            <p class="text-secondary small">Manage and view all registered patients in the system.</p>
+        </div>
+        <a asp-page="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Add New Patient
+        </a>
+    </div>
+
+    @if (!Model.Patients.Any())
+    {
+        <div class="premium-card p-5 text-center">
+            <div class="mb-4">
+                <i class="bi bi-people text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+            </div>
+            <h4 class="text-secondary">No Patients Found</h4>
+            <p class="text-muted mb-4">You haven't added any patients to the registry yet.</p>
+            <a asp-page="Create" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Register First Patient
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="premium-card">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Status & Info</th>
+                            <th>Contact</th>
+                            <th>Email Address</th>
+                            <th class="text-center">Visits</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var patient in Model.Patients)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px; font-size: 0.9rem;">
+                                            @patient.FullName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-header" style="font-size: 0.95rem;">@patient.FullName</div>
+                                            <div class="text-muted small">ID: #@patient.PatientId</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small fw-500">@patient.Gender</div>
+                                    <div class="text-muted small">DOB: @patient.DateOfBirth.ToString("MMM dd, yyyy")</div>
+                                </td>
+                                <td>
+                                    <div class="small"><i class="bi bi-telephone text-muted me-1"></i> @patient.Phone</div>
+                                </td>
+                                <td>
+                                    <div class="small text-truncate" style="max-width: 180px;">@patient.Email</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3">@patient.AppointmentCount</span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-page="Details" asp-route-id="@patient.PatientId" class="btn btn-light btn-sm p-2" title="View Details">
+                                            <i class="bi bi-eye text-primary"></i>
+                                        </a>
+                                        <a asp-page="Edit" asp-route-id="@patient.PatientId" class="btn btn-light btn-sm p-2" title="Edit Patient">
+                                            <i class="bi bi-pencil text-warning"></i>
+                                        </a>
+                                        <a asp-page="Delete" asp-route-id="@patient.PatientId" class="btn btn-light btn-sm p-2" title="Delete Patient">
+                                            <i class="bi bi-trash text-danger"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top bg-light bg-opacity-50">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Showing <strong>@Model.Patients.Count()</strong> results</span>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item disabled"><a class="page-link" href="#">Prev</a></li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    }
+</div>

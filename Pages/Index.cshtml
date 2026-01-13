@@ -1,0 +1,163 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Overview";
+}
+
+<div class="fade-in">
+    <!-- Welcome Header -->
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="display-6 mb-1" style="font-weight: 800; color: var(--color-text-header);">Good Morning, Dr. Admin</h1>
+            <p class="text-secondary">Here's what's happening with your clinic today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary">
+                <i class="bi bi-download"></i> Export Report
+            </button>
+            <a asp-page="/Appointments/Create" class="btn btn-primary">
+                <i class="bi bi-calendar-plus"></i> New Appointment
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Stats Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="premium-card h-100">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper" style="background: var(--gradient-radiant);">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">@Model.TotalPatients</div>
+                        <div class="stat-label">Total Patients</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="premium-card h-100">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper" style="background: var(--gradient-cobalt);">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">@Model.UpcomingAppointments</div>
+                        <div class="stat-label">Upcoming</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="premium-card h-100">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper" style="background: var(--gradient-emerald);">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">@Model.PendingLabOrders</div>
+                        <div class="stat-label">Pending Labs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="premium-card h-100">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper" style="background: var(--color-warning);">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value">@Model.TotalAppointments</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Actions -->
+        <div class="col-lg-8">
+            <div class="premium-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="h4 mb-0">System Quick Access</h3>
+                    <a asp-page="/Reports/Index" class="text-primary fw-bold" style="font-size: 0.9rem;">View All Services <i class="bi bi-chevron-right"></i></a>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <a asp-page="/Patients/Create" class="d-block p-4 border rounded-3 text-decoration-none hover-lift" style="background-color: var(--color-primary-50); border-color: var(--color-primary-100) !important;">
+                            <div class="mb-3 text-primary"><i class="bi bi-person-plus-fill" style="font-size: 1.5rem;"></i></div>
+                            <h5 class="mb-1">Add New Patient</h5>
+                            <p class="text-muted small mb-0">Register a patient to the system.</p>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a asp-page="/Appointments/Create" class="d-block p-4 border rounded-3 text-decoration-none hover-lift" style="background-color: #f0fdf4; border-color: #dcfce7 !important;">
+                            <div class="mb-3 text-success"><i class="bi bi-calendar2-plus-fill" style="font-size: 1.5rem;"></i></div>
+                            <h5 class="mb-1">Schedule Visit</h5>
+                            <p class="text-muted small mb-0">Book a doctor consultation.</p>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a asp-page="/LabOrders/Create" class="d-block p-4 border rounded-3 text-decoration-none hover-lift" style="background-color: #fffaf0; border-color: #fff4e0 !important;">
+                            <div class="mb-3 text-warning"><i class="bi bi-clipboard2-plus-fill" style="font-size: 1.5rem;"></i></div>
+                            <h5 class="mb-1">Request Lab</h5>
+                            <p class="text-muted small mb-0">Order laboratory investigations.</p>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a asp-page="/Reports/Index" class="d-block p-4 border rounded-3 text-decoration-none hover-lift" style="background-color: #f5f3ff; border-color: #ede9fe !important;">
+                            <div class="mb-3 text-info"><i class="bi bi-file-earmark-bar-graph-fill" style="font-size: 1.5rem;"></i></div>
+                            <h5 class="mb-1">Global Reports</h5>
+                            <p class="text-muted small mb-0">View analytics and insights.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Activity -->
+        <div class="col-lg-4">
+            <div class="premium-card p-4 h-100">
+                <h3 class="h4 mb-4">Patient Demographics</h3>
+                <div class="text-center py-5">
+                    <i class="bi bi-bar-chart-line text-muted" style="font-size: 4rem; opacity: 0.2;"></i>
+                    <p class="text-muted mt-3">Interactive charts and patient trends are being prepared based on recent records.</p>
+                </div>
+                <div class="mt-auto">
+                    <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-2">
+                            <i class="bi bi-shield-check text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="font-size: 0.85rem;">System Status</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">All services running normally</div>
+                        </div>
+                        <div class="ms-auto">
+                            <span class="badge bg-success" style="width: 8px; height: 8px; border-radius: 50%; padding: 0;"> </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+</style>
